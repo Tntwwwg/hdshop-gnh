@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HD Food Shop</title>
+<meta name="description" content="Mua Food Hay Day: chọn món, nhập tag game và gửi đơn cho shop.">
+<meta name="theme-color" content="#3f8f3a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7e3;--card:#fffdf6;--ink:#3b2a1a;--mute:#8a7560;--line:#ecdcb8;--green:#3f8f3a;--green2:#2f7430;--gold:#f2b632;--red:#c8442f;--shadow:0 2px 0 rgba(120,90,30,.12),0 8px 24px rgba(120,90,30,.10)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d1a14;--card:#27231a;--ink:#f3e9d2;--mute:#a89b82;--line:#3b3526;--green:#5aae52;--green2:#7cc674;--shadow:0 2px 0 rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Nunito,system-ui,sans-serif;padding-bottom:96px}
+header{background:linear-gradient(135deg,var(--green),#6fb04a);color:#fff;padding:28px 16px 36px;text-align:center}
+header h1{margin:0;font-size:28px;font-weight:800;letter-spacing:.2px}
+header p{margin:6px auto 0;max-width:560px;opacity:.95}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.notice{margin:-18px auto 0;max-width:728px;background:var(--gold);color:#4a3200;border-radius:14px;padding:10px 14px;font-weight:700;box-shadow:var(--shadow);position:relative}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:none}
+.chips button{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}
+.chips button.on{background:var(--green);border-color:var(--green);color:#fff}
+h2.cat{font-size:15px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);margin:22px 0 8px}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:10px;box-shadow:var(--shadow)}
+.item.so{opacity:.55}
+.ico{flex:none;width:52px;height:52px;border-radius:12px;background:#f7ecc8;display:grid;place-items:center;font-size:30px;overflow:hidden}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ico{background:#3a3322}}
+.ico img{width:100%;height:100%;object-fit:cover}
+.info{flex:1;min-width:0}
+.name{font-weight:800}
+.sub{color:var(--mute);font-size:14px}
+.price{color:var(--green2);font-weight:800}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:36px;height:36px;border-radius:10px;border:0;background:var(--green);color:#fff;font:800 20px/1 Nunito,system-ui,sans-serif;cursor:pointer}
+.qty button:disabled{background:var(--line);color:var(--mute)}
+.qty input{width:56px;height:36px;text-align:center;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:700 16px Nunito,system-ui,sans-serif}
+.tagso{color:var(--red);font-weight:800;font-size:14px}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+section.contact{margin-top:30px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+section.contact h2{margin:0 0 10px;font-size:20px}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a,.links span.lk{display:inline-flex;gap:6px;align-items:center;padding:8px 14px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700}
+.extra{white-space:pre-wrap;color:var(--mute);margin-top:10px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1.5px solid var(--line);display:none;z-index:5}
+.bar.show{display:block}
+.bar .in{max-width:728px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar .t{flex:1;font-weight:800}
+.bar .t small{display:block;color:var(--mute);font-weight:600}
+.btn{border:0;border-radius:14px;background:var(--gold);color:#4a3200;font:800 16px Nunito,system-ui,sans-serif;padding:12px 20px;cursor:pointer;box-shadow:0 3px 0 #c8921a}
+.btn.g{background:var(--green);color:#fff;box-shadow:0 3px 0 var(--green2)}
+.btn:disabled{opacity:.6}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:10;align-items:flex-end;justify-content:center}
+.sheet.show{display:flex}
+.panel{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.panel h3{margin:0 0 10px;font-size:20px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.total{display:flex;justify-content:space-between;font-weight:800;font-size:18px;padding:10px 0}
+label{display:block;font-weight:800;margin:10px 0 4px}
+label small{font-weight:600;color:var(--mute)}
+.f{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:500 16px Nunito,system-ui,sans-serif}
+.err{background:#fde4df;color:#8a2514;border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:700;display:none}
+.hp{position:absolute;left:-9999px;opacity:0}
+.ok{text-align:center}
+.ok .big{font-size:54px}
+.code{display:inline-block;background:var(--card);border:2px dashed var(--green);border-radius:12px;padding:6px 14px;font:800 20px Nunito,system-ui,sans-serif;margin:6px 0}
+.x{float:right;border:0;background:none;color:var(--mute);font-size:26px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="shopName">HD Food Shop</h1>
+  <p id="intro">Chọn Food bạn cần, nhập tag game và gửi đơn. Shop sẽ liên hệ để giao dịch.</p>
+</header>
+<div class="wrap">
+  <div id="notice" class="notice" style="display:none"></div>
+  <div class="chips" id="chips"></div>
+  <main id="list"><div class="empty">Đang tải danh sách…</div></main>
+  <section class="contact" id="contact">
+    <h2>Liên hệ giao dịch</h2>
+    <div class="links" id="links"></div>
+    <div class="extra" id="extra"></div>
+  </section>
+</div>
+
+<div class="bar" id="bar"><div class="in">
+  <div class="t"><span id="barCount"></span><small id="barTotal"></small></div>
+  <button class="btn g" id="openCart">Xem đơn &amp; gửi</button>
+</div></div>
+
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+
+<script src="config.js"></script>
+<script>
+const API = window.SHOP_API;
+const $ = id => document.getElementById(id);
+const money = n => new Intl.NumberFormat('vi-VN').format(Math.round(n)) + 'đ';
+let items = [], cfg = {}, cart = {}, curCat = '';
+
+function ls(k, v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text!=null) e.textContent = text; return e; }
+function icon(it){
+  const d = el('div','ico'), v = (it.emoji||'').trim();
+  if(/^https?:\/\//i.test(v)){ const i = new Image(); i.src = v; i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; d.appendChild(i); }
+  else d.textContent = v || '🍽️';
+  return d;
+}
+
+async function load(){
+  if(!API || API.includes('DAN_LINK')){ $('list').innerHTML = '<div class="empty">Chưa cấu hình. Hãy điền link Apps Script vào config.js.</div>'; return; }
+  try{
+    const r = await (await fetch(API + '?action=catalog')).json();
+    if(!r.ok) throw new Error(r.error);
+    items = r.items; cfg = r.config || {};
+    try{ cart = JSON.parse(ls('hdshop-cart')||'{}') || {}; }catch(e){ cart = {}; }
+    Object.keys(cart).forEach(id => { if(!items.some(i => i.id===id && !i.soldout)) delete cart[id]; });
+    renderHead(); renderChips(); renderList(); renderBar();
+  }catch(e){ $('list').innerHTML = '<div class="empty">Không tải được danh sách. Bạn thử tải lại trang nhé.</div>'; }
+}
+
+function renderHead(){
+  document.title = cfg.shopName || 'HD Food Shop';
+  $('shopName').textContent = cfg.shopName || 'HD Food Shop';
+  if(cfg.intro) $('intro').textContent = cfg.intro;
+  if(cfg.notice){ $('notice').textContent = cfg.notice; $('notice').style.display = 'block'; }
+  const L = $('links'); L.textContent = '';
+  const add = (label, href, text) => {
+    if(!text) return;
+    const a = href ? el('a','',label+' '+text) : el('span','lk',label+' '+text);
+    if(href){ a.href = href; a.target = '_blank'; a.rel = 'noopener'; }
+    L.appendChild(a);
+  };
+  const url = (v, base) => /^https?:\/\//i.test(v) ? v : base + v.replace(/^@/,'');
+  add('🎮 Tag game shop:', '', cfg.shopTag);
+  add('💬 Zalo:', cfg.zalo && /^[0-9+ ]+$/.test(cfg.zalo) ? 'https://zalo.me/'+cfg.zalo.replace(/\D/g,'') : (/^https?:\/\//i.test(cfg.zalo||'')?cfg.zalo:''), cfg.zalo);
+  add('✈️ Telegram:', cfg.telegram ? url(cfg.telegram,'https://t.me/') : '', cfg.telegram);
+  add('📘 Facebook:', cfg.facebook && /^https?:\/\//i.test(cfg.facebook) ? cfg.facebook : '', cfg.facebook);
+  add('🎧 Discord:', '', cfg.discord);
+  add('📞 SĐT:', cfg.phone ? 'tel:'+cfg.phone.replace(/[^\d+]/g,'') : '', cfg.phone);
+  $('extra').textContent = cfg.extra || '';
+  if(!L.children.length && !cfg.extra) $('contact').style.display = 'none';
+}
+
+function renderChips(){
+  const cats = [...new Set(items.map(i => i.cat || 'Khác'))];
+  const box = $('chips'); box.textContent = '';
+  if(cats.length < 2){ box.style.display = 'none'; return; }
+  box.style.display = 'flex';
+  [['','Tất cả'], ...cats.map(c => [c,c])].forEach(([v,t]) => {
+    const b = el('button', v===curCat?'on':'', t);
+    b.onclick = () => { curCat = v; renderChips(); renderList(); };
+    box.appendChild(b);
+  });
+}
+
+function renderList(){
+  const box = $('list'); box.textContent = '';
+  const show = items.filter(i => !curCat || (i.cat||'Khác') === curCat);
+  if(!show.length){ box.appendChild(el('div','empty','Shop chưa có món nào đang bán.')); return; }
+  let last = null;
+  show.forEach(it => {
+    const c = it.cat || 'Khác';
+    if(c !== last && !curCat && new Set(items.map(i=>i.cat||'Khác')).size > 1){ box.appendChild(el('h2','cat',c)); }
+    last = c;
+    const row = el('div','item'+(it.soldout?' so':''));
+    row.appendChild(icon(it));
+    const info = el('div','info');
+    info.appendChild(el('div','name',it.name));
+    const p = el('div','sub'); const pr = el('span','price',money(it.price)); p.appendChild(pr);
+    p.appendChild(document.createTextNode(it.unit ? ' / ' + it.unit : ''));
+    info.appendChild(p);
+    if(it.note) info.appendChild(el('div','sub',it.note));
+    row.appendChild(info);
+    if(it.soldout){ row.appendChild(el('div','tagso','Hết hàng')); }
+    else {
+      const q = el('div','qty');
+      const minus = el('button','','−'), plus = el('button','','+'), inp = el('input');
+      inp.type = 'number'; inp.inputMode = 'numeric'; inp.min = 0; inp.max = 9999; inp.value = cart[it.id]||0;
+      minus.disabled = !cart[it.id];
+      const set = v => { v = Math.max(0, Math.min(9999, Math.floor(Number(v)||0))); if(v) cart[it.id] = v; else delete cart[it.id]; inp.value = v; minus.disabled = !v; save(); renderBar(); };
+      minus.onclick = () => set((cart[it.id]||0) - 1);
+      plus.onclick = () => set((cart[it.id]||0) + 1);
+      inp.onchange = () => set(inp.value);
+      inp.onfocus = () => inp.select();
+      q.append(minus, inp, plus); row.appendChild(q);
+    }
+    box.appendChild(row);
+  });
+}
+
+function save(){ ls('hdshop-cart', JSON.stringify(cart)); }
+function lines(){ return items.filter(i => cart[i.id]).map(i => ({ it:i, qty:cart[i.id] })); }
+function sum(){ return lines().reduce((s,l) => s + l.it.price*l.qty, 0); }
+function renderBar(){
+  const n = lines().length;
+  $('bar').classList.toggle('show', n>0);
+  $('barCount').textContent = n + ' món đã chọn';
+  $('barTotal').textContent = 'Tạm tính ' + money(sum());
+  document.body.style.paddingBottom = n ? '96px' : '24px';
+}
+
+$('openCart').onclick = openCart;
+$('sheet').onclick = e => { if(e.target.id === 'sheet') closeSheet(); };
+function closeSheet(){ $('sheet').classList.remove('show'); }
+
+function openCart(){
+  const P = $('panel'); P.textContent = '';
+  const x = el('button','x','×'); x.onclick = closeSheet; P.appendChild(x);
+  P.appendChild(el('h3','','Đơn của bạn'));
+  lines().forEach(l => {
+    const r = el('div','row');
+    r.appendChild(el('span','', l.it.name + ' × ' + l.qty + (l.it.unit ? ' ' + l.it.unit : '')));
+    r.appendChild(el('b','', money(l.it.price*l.qty)));
+    P.appendChild(r);
+  });
+  const t = el('div','total'); t.append(el('span','','Tổng cộng'), el('span','',money(sum()))); P.appendChild(t);
+
+  const field = (label, hint, id, ph, max) => {
+    const lb = el('label','',label+' '); if(hint) lb.appendChild(el('small','',hint));
+    const i = el('input','f'); i.id = id; i.placeholder = ph; i.maxLength = max; i.autocomplete = 'off';
+    P.append(lb, i); return i;
+  };
+  const tag = field('Mã tag game *', '(trong Hay Day: Cài đặt → Tag của bạn)', 'fTag', '#2LQ8YP9', 16);
+  tag.autocapitalize = 'characters'; tag.value = ls('hdshop-tag')||'';
+  const nm = field('Tên của bạn', '(không bắt buộc)', 'fName', 'Tên hoặc biệt danh', 60); nm.value = ls('hdshop-name')||'';
+  const ct = field('Cách liên hệ lại', '(Zalo / Telegram / SĐT, không bắt buộc)', 'fContact', 'Zalo 09xxxxxxx', 100); ct.value = ls('hdshop-contact')||'';
+  const lb = el('label','','Ghi chú '); lb.appendChild(el('small','','(không bắt buộc)'));
+  const note = el('textarea','f'); note.rows = 2; note.maxLength = 300; note.placeholder = 'Ví dụ: cần gấp trong tối nay';
+  const hp = el('input','hp'); hp.tabIndex = -1; hp.autocomplete = 'off'; hp.setAttribute('aria-hidden','true');
+  P.append(lb, note, hp);
+  const err = el('div','err'); P.appendChild(err);
+  const go = el('button','btn g','Gửi đơn cho shop'); go.style.cssText = 'width:100%;margin-top:14px';
+  P.appendChild(go);
+  go.onclick = async () => {
+    err.style.display = 'none'; go.disabled = true; go.textContent = 'Đang gửi…';
+    try{
+      const r = await (await fetch(API, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({
+        action:'order', tag: tag.value, buyer: nm.value, contact: ct.value, note: note.value, hp: hp.value,
+        lines: lines().map(l => ({ id:l.it.id, qty:l.qty }))
+      })})).json();
+      if(!r.ok) throw new Error(r.error || 'Gửi đơn thất bại.');
+      ls('hdshop-tag', tag.value); ls('hdshop-name', nm.value); ls('hdshop-contact', ct.value);
+      cart = {}; save(); renderList(); renderBar(); done(r);
+    }catch(e){ err.textContent = e.message || 'Không gửi được, hãy thử lại.'; err.style.display = 'block'; go.disabled = false; go.textContent = 'Gửi đơn cho shop'; }
+  };
+  $('sheet').classList.add('show');
+}
+
+function done(r){
+  const P = $('panel'); P.textContent = '';
+  const w = el('div','ok');
+  w.appendChild(el('div','big','🎉'));
+  w.appendChild(el('h3','','Đã gửi đơn!'));
+  w.appendChild(el('div','', 'Mã đơn của bạn'));
+  w.appendChild(el('div','code', r.code));
+  w.appendChild(el('p','', 'Tổng: ' + money(r.total) + '. Shop đã nhận thông báo và sẽ liên hệ bạn sớm. Bạn cũng có thể nhắn trực tiếp cho shop kèm mã đơn.'));
+  if(cfg.shopTag) w.appendChild(el('p','', '🎮 Tag game shop: ' + cfg.shopTag));
+  const b = el('button','btn g','Đóng'); b.onclick = closeSheet; w.appendChild(b);
+  P.appendChild(w);
+}
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Quản lý shop</title>
+<style>
+:root{--bg:#f6f1e4;--card:#fffdf6;--ink:#33281a;--mute:#85735c;--line:#e6d9b9;--green:#3f8f3a;--gold:#f2b632;--red:#c8442f;--blue:#2f6fb5}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1812;--card:#26221a;--ink:#f1e7d0;--mute:#a69a82;--line:#3a3425;--green:#5aae52;--blue:#6aa5e8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:40px}
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px}
+.top .in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:18px;margin:0;flex:1}
+.tabs{display:flex;gap:6px;max-width:860px;margin:8px auto 0}
+.tabs button{flex:1;padding:9px 6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;font:inherit;font-weight:700;cursor:pointer;position:relative}
+.tabs button.on{background:var(--green);border-color:var(--green);color:#fff}
+.badge{background:var(--red);color:#fff;border-radius:999px;font-size:12px;padding:1px 7px;margin-left:4px}
+.wrap{max-width:860px;margin:0 auto;padding:14px 16px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer}
+.btn.p{background:var(--green);border-color:var(--green);color:#fff}
+.btn.d{color:var(--red)}
+.btn:disabled{opacity:.55}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card.new{border-color:var(--red);box-shadow:0 0 0 2px rgba(200,68,47,.25)}
+.hd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.code{font-weight:800}
+.mute{color:var(--mute);font-size:13px}
+.tag{display:inline-flex;align-items:center;gap:8px;margin:8px 0;background:var(--bg);border:1px dashed var(--green);border-radius:10px;padding:6px 10px;font:800 20px ui-monospace,Menlo,monospace}
+.pill{font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;color:#fff}
+.s-new{background:var(--red)}.s-doing{background:var(--blue)}.s-done{background:var(--green)}.s-cancel{background:#8a8a8a}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.f{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+select.f{width:auto}
+label{display:block;font-weight:700;margin:10px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.msg{padding:10px 12px;border-radius:10px;margin-bottom:12px;background:#fde4df;color:#8a2514;font-weight:700}
+.gate{max-width:380px;margin:18vh auto 0;padding:0 16px;text-align:center}
+.gate h1{font-size:22px}
+.hide{display:none!important}
+.chk{display:flex;gap:6px;align-items:center;font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <h1>🔒 Quản lý shop</h1>
+  <p class="mute">Nhập mã quản trị (ADMIN_KEY). Mã chỉ lưu trên thiết bị này.</p>
+  <input class="f" id="keyIn" type="password" placeholder="Mã quản trị" autocomplete="off">
+  <div class="msg hide" id="gateErr" style="margin-top:10px"></div>
+  <button class="btn p" id="keyGo" style="margin-top:10px;width:100%">Vào</button>
+</div>
+
+<div id="app" class="hide">
+  <div class="top">
+    <div class="in">
+      <h1 id="title">Quản lý shop</h1>
+      <button class="btn" id="notiBtn">🔔 Bật thông báo &amp; âm thanh</button>
+      <button class="btn" id="refresh">↻</button>
+      <button class="btn" id="logout">Thoát</button>
+    </div>
+    <div class="tabs">
+      <button data-t="orders" class="on">Đơn hàng <span class="badge hide" id="newBadge">0</span></button>
+      <button data-t="items">Sản phẩm</button>
+      <button data-t="cfg">Liên hệ</button>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="msg hide" id="err"></div>
+
+    <section id="t-orders">
+      <div class="bar">
+        <select class="f" id="flt">
+          <option value="active">Đang xử lý (mới + đang làm)</option>
+          <option value="new">Chỉ đơn mới</option>
+          <option value="done">Hoàn thành</option>
+          <option value="cancel">Đã huỷ</option>
+          <option value="all">Tất cả</option>
+        </select>
+        <input class="f" id="q" placeholder="Tìm theo tag / tên / mã đơn" style="flex:1;min-width:160px">
+      </div>
+      <div id="orders"></div>
+    </section>
+
+    <section id="t-items" class="hide">
+      <div class="bar">
+        <button class="btn" id="addItem">+ Thêm món</button>
+        <button class="btn p" id="saveItems">Lưu danh sách bán</button>
+        <span class="mute" id="itemsHint"></span>
+      </div>
+      <div id="items"></div>
+    </section>
+
+    <section id="t-cfg" class="hide">
+      <div class="card" id="cfgBox"></div>
+      <button class="btn p" id="saveCfg">Lưu thông tin</button>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script>
+const API = window.SHOP_API;
+const $ = id => document.getElementById(id);
+const money = n => new Intl.NumberFormat('vi-VN').format(Math.round(n)) + 'đ';
+const ST = { new:'Mới', doing:'Đang làm', done:'Hoàn thành', cancel:'Huỷ' };
+let KEY = '', items = [], cfg = {}, orders = [], known = null, tab = 'orders', itemsDirty = false;
+function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){ return null; } }
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text!=null) e.textContent = text; return e; }
+function toast(t){ const o = $('toast'); o.textContent = t; o.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(()=>o.classList.remove('show'), 2000); }
+function showErr(m){ const e = $('err'); e.textContent = m || ''; e.classList.toggle('hide', !m); }
+async function call(action, data){
+  const r = await (await fetch(API, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({ action, key: KEY }, data||{})) })).json();
+  if(!r.ok) throw new Error(r.error || 'Lỗi không rõ');
+  return r;
+}
+function copy(text){
+  const done = () => toast('Đã sao chép');
+  if(navigator.clipboard) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  function fallback(){ const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); done(); }catch(e){} t.remove(); }
+}
+
+/* ---------- đăng nhập bằng mã ---------- */
+async function enter(key, silent){
+  KEY = key;
+  try{
+    const r = await call('data');
+    ls('hdshop-admin-key', key);
+    items = r.items; cfg = r.config; setOrders(r.orders, true);
+    $('gate').classList.add('hide'); $('app').classList.remove('hide');
+    $('title').textContent = cfg.shopName || 'Quản lý shop';
+    renderAll(); startPoll();
+  }catch(e){
+    if(!silent){ $('gateErr').textContent = e.message; $('gateErr').classList.remove('hide'); }
+    else { ls('hdshop-admin-key', null); }
+    $('gate').classList.remove('hide');
+  }
+}
+$('keyGo').onclick = () => { const k = $('keyIn').value.trim(); if(k) enter(k); };
+$('keyIn').onkeydown = e => { if(e.key==='Enter') $('keyGo').click(); };
+$('logout').onclick = () => { ls('hdshop-admin-key', null); location.reload(); };
+if(!API || API.includes('DAN_LINK')){ $('gateErr').textContent = 'Chưa cấu hình config.js.'; $('gateErr').classList.remove('hide'); }
+else { const k = ls('hdshop-admin-key'); if(k) enter(k, true); }
+
+/* ---------- tab ---------- */
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  tab = b.dataset.t;
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x===b));
+  ['orders','items','cfg'].forEach(t => $('t-'+t).classList.toggle('hide', t!==tab));
+});
+function renderAll(){ renderOrders(); renderItems(); renderCfg(); }
+
+/* ---------- đơn hàng & thông báo ---------- */
+function setOrders(list, first){
+  const fresh = list.filter(o => !o.seen);
+  if(known === null){ known = new Set(list.map(o => o.code)); }
+  else {
+    const added = list.filter(o => !known.has(o.code));
+    added.forEach(o => known.add(o.code));
+    if(added.length) alertNew(added);
+  }
+  orders = list;
+  const n = fresh.length;
+  $('newBadge').textContent = n; $('newBadge').classList.toggle('hide', !n);
+  document.title = (n ? '(' + n + ') ' : '') + 'Quản lý shop';
+}
+function alertNew(added){
+  beep();
+  if('Notification' in window && Notification.permission === 'granted'){
+    try{ added.forEach(o => new Notification('Đơn mới ' + o.code, { body: o.tag + ' • ' + money(o.total) })); }catch(e){}
+  }
+}
+let actx;
+function beep(){
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    [0, .18].forEach((d, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = i ? 1046 : 784; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(.2, actx.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + d + .16);
+      o.start(actx.currentTime + d); o.stop(actx.currentTime + d + .18);
+    });
+  }catch(e){}
+}
+$('notiBtn').onclick = async () => {
+  beep();
+  if('Notification' in window && Notification.permission === 'default'){ try{ await Notification.requestPermission(); }catch(e){} }
+  toast('Đã bật. Giữ trang này mở để nghe chuông; thông báo điện thoại dùng Telegram.');
+};
+let pollT;
+function startPoll(){
+  clearInterval(pollT);
+  pollT = setInterval(async () => {
+    try{ const r = await call('orders'); setOrders(r.orders); if(tab==='orders') renderOrders(); }catch(e){}
+  }, 20000);
+}
+$('refresh').onclick = async () => { try{ const r = await call('data'); items = itemsDirty ? items : r.items; cfg = r.config; setOrders(r.orders); renderAll(); toast('Đã cập nhật'); }catch(e){ showErr(e.message); } };
+$('flt').onchange = renderOrders; $('q').oninput = renderOrders;
+
+function ago(iso){
+  const s = (Date.now() - Date.parse(iso)) / 1000;
+  if(!(s >= 0)) return '';
+  if(s < 60) return 'vừa xong'; if(s < 3600) return Math.floor(s/60) + ' phút trước';
+  if(s < 86400) return Math.floor(s/3600) + ' giờ trước'; return Math.floor(s/86400) + ' ngày trước';
+}
+function orderText(o){
+  return 'Đơn ' + o.code + ' - ' + o.tag + '\n' + o.items.map(i => '- ' + i.name + ' x' + i.qty + (i.unit ? ' ' + i.unit : '') + ' = ' + money(i.price*i.qty)).join('\n') + '\nTổng: ' + money(o.total);
+}
+function renderOrders(){
+  const f = $('flt').value, q = $('q').value.trim().toLowerCase(), box = $('orders'); box.textContent = '';
+  const list = orders.filter(o => {
+    if(f==='active' && !(o.status==='new'||o.status==='doing')) return false;
+    if(f!=='active' && f!=='all' && o.status!==f) return false;
+    return !q || (o.tag+' '+o.buyer+' '+o.code+' '+o.contact).toLowerCase().includes(q);
+  });
+  if(!list.length){ box.appendChild(el('div','mute','Không có đơn nào.')); return; }
+  list.forEach(o => {
+    const c = el('div','card' + (o.seen ? '' : ' new'));
+    const hd = el('div','hd');
+    const l = el('div'); l.appendChild(el('span','code',o.code)); l.appendChild(el('span','mute',' • ' + ago(o.time) + ' • ' + new Date(o.time).toLocaleString('vi-VN')));
+    const pill = el('span','pill s-'+o.status, ST[o.status] || o.status);
+    hd.append(l, pill); c.appendChild(hd);
+
+    const tg = el('div','tag'); tg.appendChild(el('span','',o.tag));
+    const cp = el('button','btn','Sao chép'); cp.onclick = () => copy(o.tag); tg.appendChild(cp); c.appendChild(tg);
+
+    if(o.buyer || o.contact){ c.appendChild(el('div','', [o.buyer && '👤 ' + o.buyer, o.contact && '📞 ' + o.contact].filter(Boolean).join('   '))); }
+    o.items.forEach(i => { const r = el('div','ln'); r.appendChild(el('span','', i.name + ' × ' + i.qty + (i.unit ? ' ' + i.unit : ''))); r.appendChild(el('span','', money(i.price*i.qty))); c.appendChild(r); });
+    const tt = el('div','ln'); tt.style.fontWeight = '800'; tt.append(el('span','','Tổng'), el('span','',money(o.total))); c.appendChild(tt);
+    if(o.note) c.appendChild(el('div','', '📝 ' + o.note));
+
+    const ft = el('div','bar'); ft.style.marginTop = '10px';
+    const sel = el('select','f'); Object.keys(ST).forEach(k => { const op = el('option','',ST[k]); op.value = k; if(k===o.status) op.selected = true; sel.appendChild(op); });
+    const note = el('input','f'); note.placeholder = 'Ghi chú của shop'; note.value = o.adminNote; note.style.flex = '1'; note.style.minWidth = '140px';
+    const sv = el('button','btn p','Lưu');
+    sv.onclick = async () => { sv.disabled = true; try{ await call('orderUpdate', { code:o.code, status:sel.value, adminNote:note.value }); o.status = sel.value; o.adminNote = note.value; o.seen = 1; setOrders(orders); renderOrders(); toast('Đã lưu'); }catch(e){ showErr(e.message); sv.disabled = false; } };
+    const ct = el('button','btn','Copy danh sách'); ct.onclick = () => copy(orderText(o));
+    const del = el('button','btn d','Xoá'); del.onclick = async () => { if(!confirm('Xoá hẳn đơn ' + o.code + '?')) return; try{ await call('orderDelete', { code:o.code }); orders = orders.filter(x => x!==o); known.delete(o.code); setOrders(orders); renderOrders(); }catch(e){ showErr(e.message); } };
+    ft.append(sel, note, sv, ct, del); c.appendChild(ft);
+    box.appendChild(c);
+  });
+  const unseen = list.filter(o => !o.seen).map(o => o.code);
+  if(unseen.length && tab==='orders' && !document.hidden){ call('seen', { codes: unseen }).then(() => { /* giữ viền đỏ tới lần tải sau để dễ thấy */ }).catch(()=>{}); unseen.forEach(c => { const o = orders.find(x => x.code===c); if(o) o.seen = 1; }); setTimeout(() => { const n = orders.filter(o => !o.seen).length; $('newBadge').classList.toggle('hide', !n); document.title = 'Quản lý shop'; }, 0); }
+}
+
+/* ---------- sản phẩm ---------- */
+function newId(){ return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+$('addItem').onclick = () => { items.push({ id:newId(), cat:'', name:'', price:0, unit:'', emoji:'', note:'', active:1, soldout:0 }); itemsDirty = true; renderItems(); window.scrollTo(0, document.body.scrollHeight); };
+function renderItems(){
+  const box = $('items'); box.textContent = '';
+  $('itemsHint').textContent = itemsDirty ? 'Có thay đổi chưa lưu' : '';
+  if(!items.length) box.appendChild(el('div','mute','Chưa có món nào. Bấm "+ Thêm món".'));
+  items.forEach((it, idx) => {
+    const c = el('div','card');
+    const g = el('div','grid');
+    const fld = (label, key, ph, type) => {
+      const w = el('div'); w.appendChild(el('div','mute',label));
+      const i = el('input','f'); i.value = it[key]; i.placeholder = ph || ''; if(type) i.type = type;
+      i.oninput = () => { it[key] = type==='number' ? Number(i.value) : i.value; itemsDirty = true; $('itemsHint').textContent = 'Có thay đổi chưa lưu'; };
+      w.appendChild(i); return w;
+    };
+    g.append(fld('Tên món','name','Bánh mì'), fld('Giá (đ)','price','5000','number'), fld('Đơn vị','unit','cái / 100 cái'), fld('Nhóm','cat','Bánh, Nước…'), fld('Biểu tượng (emoji hoặc link ảnh)','emoji','🍞'), fld('Ghi chú','note','tuỳ chọn'));
+    c.appendChild(g);
+    const r = el('div','bar'); r.style.margin = '10px 0 0';
+    const chk = (label, key) => { const l = el('label','chk'); l.style.margin = '0'; const i = document.createElement('input'); i.type = 'checkbox'; i.checked = !!it[key]; i.onchange = () => { it[key] = i.checked ? 1 : 0; itemsDirty = true; $('itemsHint').textContent = 'Có thay đổi chưa lưu'; }; l.append(i, document.createTextNode(label)); return l; };
+    const up = el('button','btn','↑'), dn = el('button','btn','↓'), del = el('button','btn d','Xoá');
+    up.onclick = () => { if(idx){ [items[idx-1], items[idx]] = [items[idx], items[idx-1]]; itemsDirty = true; renderItems(); } };
+    dn.onclick = () => { if(idx < items.length-1){ [items[idx+1], items[idx]] = [items[idx], items[idx+1]]; itemsDirty = true; renderItems(); } };
+    del.onclick = () => { if(confirm('Xoá món "' + (it.name||'chưa đặt tên') + '"?')){ items.splice(idx,1); itemsDirty = true; renderItems(); } };
+    r.append(chk('Đang bán','active'), chk('Hết hàng','soldout'), up, dn, del); c.appendChild(r);
+    box.appendChild(c);
+  });
+}
+$('saveItems').onclick = async () => {
+  if(items.some(i => !String(i.name).trim())) return showErr('Có món chưa đặt tên.');
+  showErr(''); const b = $('saveItems'); b.disabled = true;
+  try{ await call('saveItems', { items }); itemsDirty = false; renderItems(); toast('Đã lưu danh sách bán'); }catch(e){ showErr(e.message); }
+  b.disabled = false;
+};
+
+/* ---------- liên hệ ---------- */
+const CF = [['shopName','Tên shop','HD Food Shop'],['intro','Giới thiệu ngắn','Chọn Food, nhập tag và gửi đơn'],['notice','Thông báo nổi bật (hiện ở đầu trang)','VD: Hôm nay nhận đơn đến 22h'],['shopTag','Tag game của shop','#XXXXXXX'],['zalo','Zalo (số điện thoại hoặc link)',''],['telegram','Telegram (@tên hoặc link)',''],['facebook','Facebook (link)','https://facebook.com/...'],['discord','Discord',''],['phone','Số điện thoại',''],['extra','Hình thức thanh toán / giờ làm việc / lưu ý','']];
+function renderCfg(){
+  const b = $('cfgBox'); b.textContent = '';
+  CF.forEach(([k,label,ph]) => {
+    b.appendChild(el('label','',label));
+    const i = k==='extra' ? el('textarea','f') : el('input','f'); if(k==='extra') i.rows = 4;
+    i.id = 'c_' + k; i.placeholder = ph; i.value = cfg[k] || ''; b.appendChild(i);
+  });
+}
+$('saveCfg').onclick = async () => {
+  const c = {}; CF.forEach(([k]) => c[k] = $('c_'+k).value);
+  try{ await call('saveConfig', { config:c }); cfg = c; $('title').textContent = c.shopName || 'Quản lý shop'; toast('Đã lưu'); showErr(''); }catch(e){ showErr(e.message); }
+};
+</script>
+</body>
+</html>
